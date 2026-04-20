@@ -1,13 +1,16 @@
 "use client";
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import OrderTracking from '@/components/OrderTracking';
 import { useSearchParams } from 'next/navigation';
 
-export default function TrackingPage() {
+function TrackingContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get('id') || 'SAMPLE-123';
+  return <OrderTracking orderId={orderId} />;
+}
 
+export default function TrackingPage() {
   return (
     <div className="min-h-screen bg-slate-50 py-16 px-6">
       <div className="max-w-4xl mx-auto mb-8">
@@ -21,7 +24,9 @@ export default function TrackingPage() {
         <p className="text-slate-600">Real-time status of your research verification and processing.</p>
       </div>
       
-      <OrderTracking orderId={orderId} />
+      <Suspense fallback={<div className="text-center py-10">Loading tracker...</div>}>
+        <TrackingContent />
+      </Suspense>
     </div>
   );
 }
