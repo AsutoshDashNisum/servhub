@@ -1,0 +1,130 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+  SERVICE_PROVIDER
+  FOOD_STAFF
+}
+
+enum OrderStatus {
+  RECEIVED
+  FILE_VALIDATED
+  PROCESSING
+  REPORT_READY
+}
+
+enum BookingType {
+  ELDERLY_CARE
+  CHILD_CARE
+  DAYCARE
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password      String
+  name          String?
+  role          Role      @default(USER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  researchOrders ResearchOrder[]
+  careBookings   CareBooking[]
+  foodOrders     FoodOrder[]
+  jobApplications JobApplication[]
+  blogPosts      BlogPost[]
+}
+
+model ResearchOrder {
+  id              String      @id @default(uuid())
+  title           String
+  fileUrl         String
+  status          OrderStatus @default(RECEIVED)
+  similarityScore Float?
+  resultsData     Json?       // Storage for breakdown (Internet, Publications, Student Papers)
+  userId          String
+  user            User        @relation(fields: [userId], references: [id])
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model MenuItem {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  price       Float
+  category    String   // LUNCH, DINNER, etc.
+  imageUrl    String?
+  available   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model FoodOrder {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  items       Json     // List of items and quantities
+  totalAmount Float
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model CareBooking {
+  id          String      @id @default(uuid())
+  type        BookingType
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  date        DateTime
+  timeSlot    String
+  notes       String?
+  status      String      @default("RECEIVED")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model JobPosting {
+  id          String   @id @default(uuid())
+  title       String
+  category    String   // Care, Delivery, Kitchen
+  description String
+  location    String
+  salary      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  applications JobApplication[]
+}
+
+model JobApplication {
+  id           String     @id @default(uuid())
+  jobId        String
+  job          JobPosting @relation(fields: [jobId], references: [id])
+  userId       String
+  user         User       @relation(fields: [userId], references: [id])
+  resumeUrl    String
+  status       String     @default("APPLIED")
+  createdAt    DateTime   @default(now())
+}
+
+model BlogPost {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  imageUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
